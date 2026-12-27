@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 單元：核心觀念</title>
+<meta name="claude:search" content="深度學習觀念複習頁的核心單元，從最簡單的問題一步一步推到完整公式。涵蓋參數量、Batch Norm 與 Layer Norm、attention 與 multi-head、CBAM、ViT、Dataset 與 K-fold。每章有可以拖拉或切換的互動圖、從零寫起的 PyTorch 程式和自我檢查題 (interactive explainer, study guide)。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Dot;src:local("Arial"),local("Helvetica Neue"),local("Segoe UI"),local("Roboto"),local("Liberation Sans");unicode-range:U+B7}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15140f);--ink:light-dark(#14130e,#f3f0e2);--mute:light-dark(#5c594c,#b5b09a);--line:light-dark(#d9d5c4,#403c2c);--sun:light-dark(#ffd60a,#3a3000);--soft:light-dark(#fff6cc,#242013);--q:light-dark(#c81e3a,#ff7d8f);--k:light-dark(#1a4fd0,#8fb0ff);--v:light-dark(#0a6f55,#5fd3b0);--code:light-dark(#f6f4ea,#1f1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 Dot,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.12;font-weight:900;margin:0}h2{font-size:clamp(26px,3.4vw,36px);line-height:1.2;font-weight:900;margin:0 0 6px}h3{font-size:18px;font-weight:900;margin:0 0 4px}
+p{margin:.5em 0}code,pre{font-family:"JetBrains Mono",Consolas,"Noto Sans TC",monospace}code{overflow-wrap:anywhere;font-size:.9em}
+pre{background:var(--code);padding:14px 16px;margin:10px 0;font-size:13.5px;line-height:1.6;overflow-x:auto;border-radius:6px}.scroll{overflow-x:auto}sub,sup{line-height:0}
+.band{padding-block:clamp(30px,4.5vw,60px);padding-inline:max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.q{color:var(--q);font-weight:700}.k{color:var(--k);font-weight:700}.v{color:var(--v);font-weight:700}.mute{color:var(--mute);font-size:14.5px}
+button{font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--k);outline-offset:2px}input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}.btns{display:flex;flex-wrap:wrap;gap:8px}
+svg{display:block}svg text{font-family:Dot,"Noto Sans TC",sans-serif;fill:var(--ink)}.pic{width:100%;height:auto;margin:10px 0}.drag{touch-action:none}.drag .h{cursor:grab}
+.hero{background:var(--sun)}.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}.hero p{max-width:34em}.panel{background:var(--bg);border-radius:10px;padding:clamp(14px,2vw,22px)}.hero .big{font-size:clamp(19px,2.2vw,24px);font-weight:900;line-height:1.45}.hero .mute{color:inherit}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);padding:0 max(5vw,16px)}nav div{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:auto}nav a{flex:none;color:var(--bg);text-decoration:none;font-weight:700;font-size:15px;padding:12px 10px 10px;border-bottom:4px solid transparent}nav a.ok{border-color:light-dark(#ffd60a,#7a6500)}nav a:hover{text-decoration:underline}nav a:first-child{color:light-dark(#ffd60a,#5c4c00)}
+main section:nth-of-type(even){background:var(--soft)}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start;margin-top:18px}.chain{list-style:none;margin:0;padding:0}.chain li{padding:14px 0;border-top:1px solid var(--line)}.chain li:first-child{border-top:0;padding-top:0}
+.lab{background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:clamp(14px,2vw,22px)}.lab+.lab{margin-top:16px}.lab h3{font-size:17px}.out{font-size:clamp(22px,2.8vw,32px);font-weight:900;line-height:1.3}.fx{font-size:17px;font-weight:700;overflow-x:auto;white-space:nowrap;padding:5px 0}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-top:8px}.ctl output{font-weight:700;min-width:3em;text-align:right}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}.cmp div{border-top:4px solid var(--ink);padding-top:6px;line-height:1.5}.cmp b{display:block;font-size:clamp(20px,2.4vw,26px);line-height:1.25;font-weight:900}
+.key{margin-top:28px;border-top:3px solid var(--ink);padding-top:14px}.key>h3,.chk>h3{font-size:20px}.key ul{margin:6px 0;padding-left:1.2em;columns:2;column-gap:48px}.key li{margin:0 0 7px;break-inside:avoid}.key ul.one{columns:1}
+.tb{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55;margin:10px 0}.tb th,.tb td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-top:1px solid var(--line)}.tb th{font-weight:900}.tb thead th{border-top:0;border-bottom:2px solid var(--ink)}.num td:not(:first-child),.num th:not(:first-child){text-align:right;padding:6px 0 6px 10px}
+.say,.trap{background:var(--sun);border-radius:8px;padding:14px 18px;margin:16px 0}.trap{background:transparent;border:2px dashed var(--q)}.say h3,.trap h3{font-size:16.5px}.say p,.trap p{max-width:62em}
+.chk{margin-top:26px;border-top:3px solid var(--ink);padding-top:14px}details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:700;min-height:44px}details p{margin:0 0 14px;max-width:46em}.done{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}.done p{margin:0}
+.add{font-style:normal;font-size:12.5px;font-weight:700;border:1px dashed var(--mute);color:var(--mute);border-radius:4px;padding:1px 5px;margin-right:4px;white-space:nowrap}
+a{color:inherit}a.t{text-decoration:underline dotted 2px;text-underline-offset:4px;text-decoration-color:var(--k);cursor:help}a.t:hover{background:var(--soft)}section:nth-of-type(even) a.t:hover{background:var(--bg)}
+#pop{position:fixed;margin:0;inset:auto;width:min(380px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:14px 16px;box-shadow:0 8px 28px rgb(0 0 0/.28)}#pop b{font-size:18px}#pop p{margin:6px 0 10px;font-size:15.5px;line-height:1.65}#pop a{display:inline-flex;align-items:center;min-height:44px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:6px 14px;border-radius:6px}
+#back{position:fixed;left:50%;bottom:16px;translate:-50%;z-index:6;background:var(--k);border-color:var(--k);color:var(--bg);box-shadow:0 4px 18px rgb(0 0 0/.3);max-width:calc(100vw - 32px)}#back[hidden]{display:none}
+.m{border-collapse:separate;border-spacing:3px;margin:0}.m td{padding:0;text-align:center}.m button,.m span{display:block;min-width:46px;min-height:38px;line-height:36px;padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:14px;font-weight:400}.m .on{background:var(--sun);border-color:var(--ink);font-weight:700}.m .sel{background:var(--q);color:var(--bg);border-color:var(--q);font-weight:700}.mats{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}.mats p{margin:0 0 2px;font-size:14px;font-weight:700}
+.end{background:var(--ink);color:var(--bg)}.end a{color:inherit;font-weight:700;font-size:18px}.end .in{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}
+@media(max-width:960px){.ch,.hero .in{grid-template-columns:minmax(0,1fr)}.key ul{columns:1}}
+@media(max-width:600px){.tb{font-size:14px}.tb th,.tb td{padding-right:8px}}
+@media print{nav,#back,.done button{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body data-p="unit1-core.html">
+<style>
+.nm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.nm>div>p{margin:0 0 4px;font-size:14px;font-weight:700}.nm .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.nm button{min-height:38px;padding:0;border:1px solid var(--line);font-size:14px;font-weight:400;border-radius:3px}.nm button.in1{background:var(--sun);border-color:var(--ink);font-weight:700}.nm button.sel{background:var(--q);color:var(--bg);border-color:var(--q);font-weight:700}
+.at{width:100%;border-collapse:collapse;font-size:15px}.at td,.at th{padding:6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.at th{border:0;font-size:14px}.at td:first-child,.at th:first-child{text-align:left;font-weight:700}.bar{display:block;height:16px;background:var(--q);border-radius:2px;min-width:2px}.at .bw{width:34%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two .r{display:grid;grid-template-columns:1.4em 1fr 3.2em;gap:6px;align-items:center;font-size:14px;height:26px}.new{background:var(--sun);display:inline-block;width:100%}.wide{margin-top:30px}
+.cbm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.cbm .g{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.cbm .g i{aspect-ratio:1;display:block;border-radius:2px;border:1px solid var(--line)}.cbm p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.fold{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.fold div{padding:14px 4px;text-align:center;font-weight:700;border:2px solid var(--ink);font-size:15px;line-height:1.35}.fold .va{background:var(--q);color:var(--bg);border-color:var(--q)}.fold small{display:block;font-weight:400;font-size:13px}
+@media(max-width:480px){.nm{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero band"><div class="in"><div>
+<h1>第 1 單元<br>核心觀念</h1>
+<p class="big">輸出 = 權重 × 輸入，再加起來。</p>
+<p>卷積和 attention 都是這句話，差別只有兩個：<b>誰跟誰相連</b>，還有<b>權重從哪裡來</b>。CBAM 更簡單，只乘自己，不加別人。每一章都從一個做不到的問題開始，一步一步補到完整公式。</p>
+<p class="mute">忘記內積、softmax 或卷積時，點有虛線的名詞，或先看<a href="unit0-basics.html">第 0 單元</a>。推導、互動圖和示範數字是我補充的，不在投影片裡。</p>
+</div><div class="panel"><div id="hb"></div><svg id="hm" class="pic" viewBox="0 0 460 300" role="img" aria-label="10 個輸入到 10 個輸出的權重矩陣"></svg><p id="ht" style="margin-bottom:0;min-height:6.8em"></p></div></div></header>
+<nav aria-label="章節"><div><a href="index.html">目錄</a><a href="#params">參數量</a><a href="#norm">BN / LN</a><a href="#attention">Attention</a><a href="#scaling">除以 √dₖ</a><a href="#multihead">Multi-head</a><a href="#cross">Self / cross</a><a href="#cbam">CBAM</a><a href="#vit">ViT</a><a href="#data">資料</a></div></nav>
+<main>
+<section class="band" id="params" data-n="參數量"><div class="in"><h2>一、參數量：權重為什麼可以這麼少</h2><p class="mute">對應講義：DL 2、11 · TF 15–16 · 期末 3</p>
+<div class="ch"><ol class="chain">
+<li><h3>先從最笨的做法開始</h3>一個<a class="t" href="unit0-basics.html#neuron" data-t="neuron">神經元</a> = 每個輸入各乘一個權重，加起來，再加 bias。把 10×256×256 的 <a class="t" href="unit0-basics.html#conv" data-t="feature-map">Feature map</a> 接到同樣大小的輸出，每個輸出都連到每個輸入（就是 <a class="t" href="unit0-basics.html#matmul" data-t="linear">Linear</a>），要 655,360 × 655,360 個權重。記憶體放不下。</li>
+<li><h3>第一刀：只看附近</h3>影像裡，一個點的意義主要由周圍決定。每個輸出只連 3×3 的鄰居，但所有輸入 <a class="t" href="unit0-basics.html#tensor" data-t="channel">Channel</a> 都要看：3×3×10 = 90 個權重。</li>
+<li><h3>第二刀：到處用同一組</h3>一條邊出現在左上角或右下角，都是同一種邊，不必各學一次。所以全部位置共用同一組權重，這組權重就叫一個 <a class="t" href="unit0-basics.html#conv" data-t="kernel">Kernel</a>。</li>
+<li><h3>一個 kernel 只能找一種特徵</h3>想找 10 種，就用 10 個 kernel，每個 kernel 產生一個輸出 channel。所以參數量 = (k·k·C<sub>in</sub> + 1)·C<sub>out</sub>，+1 是 bias。式子裡沒有 H、W、N，因為它們只決定 kernel <b>用幾次</b>，不決定<b>有幾個權重</b>。</li>
+<li><h3>還能再省嗎</h3>一般 conv 同時做兩件事：看鄰居、混合 channel。<b>Depthwise</b> 只看鄰居，每個 channel 用自己的 kernel。<b>1×1 conv（pointwise）</b>只混合 channel，等於在每個位置套同一個 Linear。拆開做比較省。<b>Dilated</b> 則是把同樣 9 個權重散開，看得更遠，數量不變。</li>
+</ol><div><div class="cmp" id="drop" style="margin-top:0"></div>
+<div class="lab"><h3>換一種卷積，看連線和參數量怎麼變</h3><div id="cb"></div>
+<svg id="cs" class="pic" viewBox="0 0 440 236" role="img" aria-label="輸入 channel 和輸出 channel 的連線，以及 kernel 的形狀"></svg>
+<div class="ctl"><label for="ci">輸入 channel</label><input id="ci" type="range" min="1" max="16" value="10"><output id="cio"></output><label for="co">kernel 個數</label><input id="co" type="range" min="1" max="16" value="10"><output id="coo"></output><label for="ck">kernel 大小</label><input id="ck" type="range" min="1" max="7" step="2" value="3"><output id="cko"></output></div>
+<div class="fx" id="cf"></div><div class="out" id="cr"></div></div></div></div>
+<div class="key"><h3>重點整理：輸入 10×10×256×256（N×C×H×W），10 個 kernel</h3><div class="scroll"><table class="tb"><thead><tr><th>層</th><th>算式</th><th>不含 bias</th><th>含 bias</th></tr></thead><tbody>
+<tr><td>3×3 conv</td><td>3·3·10·10，bias +10</td><td>900</td><td>910</td></tr><tr><td>3×3 dilated，rate 2</td><td>和上面相同，範圍變 5×5</td><td>900</td><td>910</td></tr><tr><td>3×3 depthwise</td><td>3·3·1·10，bias +10</td><td>90</td><td>100</td></tr><tr><td>1×1 pointwise</td><td>1·1·10·10，bias +10</td><td>100</td><td>110</td></tr><tr><td><a class="t" href="unit1-core.html#norm" data-t="bn">Batch Norm</a></td><td>每個 channel 一組 γ、β：2·10</td><td colspan="2">20</td></tr><tr><td><a class="t" href="unit1-core.html#norm" data-t="ln">Layer Norm</a>，對 [C, H, W]</td><td>每個位置一組 γ、β：2·10·256·256</td><td colspan="2">1,310,720</td></tr></tbody></table></div>
+<ul><li>通用式：(k·k·C<sub>in</sub> / groups + 1)·C<sub>out</sub>。</li><li><a class="t" href="unit0-basics.html#conv" data-t="stride">Stride</a>、<a class="t" href="unit0-basics.html#conv" data-t="padding">padding</a>、dilation、N、H、W 都不影響參數量。</li><li><a class="t" href="unit0-basics.html#conv" data-t="pooling">Pooling</a>、<a class="t" href="unit0-basics.html#activation" data-t="activation">ReLU</a>、<a class="t" href="unit0-basics.html#softmax" data-t="softmax">softmax</a>、<a class="t" href="unit0-basics.html#overfitting" data-t="dropout">dropout</a> 都是 0 個參數。</li><li>LN 的答案取決於 normalized_shape，先寫出你的假設：只對最後一維 256 是 512，只對 10 個 channel 是 20。</li><li>Depthwise + pointwise = 90 + 100 = 190，約是一般 conv 的 21%。</li><li>要維持 256×256：padding = dilation·(k − 1)/2。</li></ul></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>為什麼 conv 的參數量和圖片大小無關？</summary>
+<p>同一個 kernel 在所有位置重複使用。圖片變大只是多用幾次，沒有新的權重。Linear 沒有共用，所以圖片一變大，權重就變多。</p></details>
+<details><summary>Depthwise conv 省了什麼，又少了什麼能力？</summary>
+<p>省掉「每個輸出 channel 都看所有輸入 channel」這件事，權重少了 C_in 倍。代價是 channel 之間沒有交流，所以後面通常接 1×1 conv 補回來。</p></details>
+<details><summary>Dilated conv 看得更遠，參數為什麼沒增加？</summary>
+<p>權重還是 k×k 個，只是取樣點之間隔開。Rate 2 的 3×3 看到 5×5 的範圍，但只取其中 9 個點。</p></details>
+</div>
+<div class="done"><button data-c="params" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit1-core.html#multihead">Multi-head</a>、<a href="unit2-faster-rcnn.html#rpn">第 2 單元 RPN</a>、<a href="unit3-mask-rcnn-fpn.html#fpn">第 3 單元 FPN</a>、<a href="unit4-yolo.html#output">第 4 單元 輸出</a>、<a href="unit4-yolo.html#v7">第 4 單元 YOLOv7</a>、<a href="unit0-basics.html#residual">第 0 單元 殘差</a>、<a href="unit0-basics.html#conv">第 0 單元 卷積</a>、<a href="unit0-basics.html#matmul">第 0 單元 矩陣乘法</a></p></div></div></section>
+<section class="band" id="norm" data-n="BN / LN"><div class="in"><h2>二、Normalization：平均到底對誰算</h2><p class="mute">對應講義：PT 8–9 · TF 10 · 期末 3–4</p>
+<div class="ch"><ol class="chain">
+<li><h3>先懂兩個字：平均和標準差</h3>1、2、3 的平均 μ 是 2。每個數離平均多遠：−1、0、1；平方後平均是 2/3，叫<b>變異數</b> σ²；開根號是 0.816，叫<b>標準差</b> σ，代表「平常離平均多遠」。</li>
+<li><h3>問題：數值會越傳越歪</h3>每一層都乘上權重再加總，數值可能越來越大，或整體偏向一邊。後面的層要一直適應前一層的變化，<a class="t" href="unit0-basics.html#gradient" data-t="gradient">梯度</a>也容易太大或太小，所以訓練不穩。</li>
+<li><h3>最直接的修法</h3>減掉平均，除以標準差，拉回平均 0、變異數 1：x̂ = (x − μ) / √(σ² + ε)。ε 是很小的數，避免除以 0。上面的 1、2、3 就變成 −1.22、0、1.22。</li>
+<li><h3>全部拉成一樣，會不會太死</h3>會，有些層就是需要別的範圍。所以再乘 γ、加 β，兩個都用學的：y = γx̂ + β。如果 γ = σ、β = μ，就完全還原，等於讓網路自己決定要拉多少。</li>
+<li><h3>關鍵選擇：μ 和 σ 對哪些數字算</h3><b>Batch Norm</b>：同一個 <a class="t" href="unit0-basics.html#tensor" data-t="channel">channel</a>，跨所有樣本。想法是同一個 channel 代表同一種特徵，應該一起比。<br><b>Layer Norm</b>：同一個樣本，跨自己的所有特徵。想法是每個樣本自己處理，不看別人。<br>在互動圖點一格，就看得到差別。</li>
+<li><h3>其他差異都是這個選擇的後果</h3>BN 需要別的樣本，所以 batch 小就不準；推論時可能只有一張圖，只好改用訓練時存下的 running mean / var。LN 不看別人，所以訓練和推論完全相同，batch = 1 也能用。</li>
+</ol><div class="lab"><h3>點一格，黃色就是一起算平均的數字</h3><div id="nb"></div><div class="nm" id="ng"></div><div id="nf"></div><button id="nx" aria-pressed="false" style="margin-top:10px">把樣本 2 的數字全部乘 3</button><div class="cmp" id="nc"></div><p class="mute" id="nt"></p></div></div>
+<div class="key"><h3>重點整理</h3><div class="scroll"><table class="tb"><thead><tr><th></th><th>Batch Norm</th><th>Layer Norm</th></tr></thead><tbody><tr><th>對哪裡算</th><td>每個 channel，跨 N、H、W</td><td>每個樣本，跨自己的 C、H、W，或每個 token 的 D 維</td></tr><tr><th>受 batch size 影響</th><td>會，太小就不準</td><td>不會</td></tr><tr><th>訓練 / 推論</th><td>不同：訓練用當前 batch，推論用 running 值</td><td>相同</td></tr><tr><th>γ、β 的個數</th><td>2C</td><td>2 × normalized_shape 各維相乘</td></tr><tr><th>適合</th><td>CNN、batch 夠大</td><td>Transformer、RNN、小 batch</td></tr></tbody></table></div><p>相同的地方：公式一樣，目的都是讓中間特徵的分布穩定，訓練更快，也能用較大的 <a class="t" href="unit0-basics.html#gradient" data-t="lr">learning rate</a>。</p></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>BN 推論時為什麼不能照樣用當下的 batch 算？</summary>
+<p>那樣同一張圖的結果會隨著「同一批還有誰」而改變，只有一張圖時統計量也不可靠。所以改用訓練時累積的 running mean / var。</p></details>
+<details><summary>Transformer 為什麼用 LN，不用 BN？</summary>
+<p>句子長度不一、batch 又常常很小，跨樣本的統計量不穩定。LN 讓每個 token 只用自己的 D 個特徵算，和長度、batch 都無關。</p></details>
+<details><summary>標準化之後，為什麼還要 γ 和 β？</summary>
+<p>強制平均 0、變異數 1 會限制表達能力。γ、β 讓網路可以調回需要的範圍，最極端時 γ = σ、β = μ 就完全還原。</p></details>
+</div>
+<div class="done"><button data-c="norm" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit1-core.html#params">參數量</a>、<a href="unit1-core.html#vit">ViT</a>、<a href="unit4-yolo.html#v4">第 4 單元 YOLOv4</a>、<a href="unit6-pytorch.html#loop">第 6 單元 訓練迴圈</a>、<a href="unit0-basics.html#backprop">第 0 單元 反向傳播</a>、<a href="unit0-basics.html#conv">第 0 單元 卷積</a></p></div></div></section>
+<section class="band" id="attention" data-n="Attention"><div class="in"><h2>三、Attention：讓權重由內容決定</h2><p class="mute">對應講義：TF 5–7 · 期末 4–5</p>
+<div class="ch"><ol class="chain">
+<li><h3>先說 token 是什麼</h3>一個詞或一塊影像，用一串數字（向量）表示，叫一個 token。一句話有 N 個 token，每個 D 個數字，排成 N×D 的表 X，<b>一列就是一個 token</b>。</li>
+<li><h3>問題：該看的東西不一定在旁邊</h3>「貓坐在墊子上，因為牠很累」。處理「牠」時需要「貓」的資訊，但它們隔很遠，換一句話，位置又不同。<a class="t" href="unit0-basics.html#conv" data-t="conv">卷積</a>的權重訓練完就固定，也只看附近，做不到。</li>
+<li><h3>先混合再說</h3>把每個詞的向量乘上權重加起來：z = Σ α<sub>j</sub> v<sub>j</sub>。α 是一個數字，v 是向量，所以 z <b>還是向量</b>。例如 0.5·(2, 0) + 0.5·(0, 4) = (1, 2)。剩下的問題只有 α 怎麼決定。</li>
+<li><h3>用內積量「相關」</h3>長度固定時，兩個向量方向越一致，<a class="t" href="unit0-basics.html#neuron" data-t="dot">內積</a>越大。所以 α 可以從內積來，句子一換，α 就跟著換。</li>
+<li><h3>為什麼要拆成 Q、K、V</h3>如果直接用 x 和 x 做內積，「牠找貓」和「貓找牠」的分數一定相同，而且「拿來比對的特徵」和「要交出去的內容」綁在一起。所以把同一個 x 乘上三個不同的矩陣，變成三種角色：<span class="q">Q 我在找什麼</span>、<span class="k">K 我能怎麼被找到</span>、<span class="v">V 我交出什麼內容</span>。像在圖書館：Q 是你的問題，K 是書背的標籤，V 是書的內容。</li>
+<li><h3>分數變成權重</h3>內積可正可負。<a class="t" href="unit0-basics.html#softmax" data-t="softmax">Softmax</a> 把它們變成正數，而且加起來等於 1，才能當作混合比例。</li>
+</ol><div class="lab"><h3>拖動箭頭，看「牠」去看誰</h3>
+<svg id="ap" class="drag" viewBox="0 0 420 300" role="img" aria-label="牠的 query 向量和四個詞的 key 向量" style="width:100%;height:auto"></svg>
+<div class="ctl"><label for="qa">q 的方向</label><input id="qa" type="range" min="0" max="359" value="60"><output id="qao"></output><label for="ql">q 的長度</label><input id="ql" type="range" min="0" max="40" value="22"><output id="qlo"></output></div>
+<div class="scroll"><table class="at"><thead><tr><th>詞</th><th><span class="q">q</span>·<span class="k">k</span></th><th>÷√2</th><th>權重 α</th><th class="bw"></th><th><span class="v">v</span></th></tr></thead><tbody id="ar"></tbody></table></div>
+<div class="fx" id="az"></div><p class="mute" style="margin:0">z 是「牠」的新內容。它會再加回「牠」原本的向量（<a class="t" href="unit0-basics.html#residual" data-t="residual">Residual connection</a>），不會取代 K。</p></div></div>
+<div class="ch wide"><div><h3>用 3 個 token 全部算一次</h3><p>X 有 3 列（3 個 token），每個 2 個數字。三個 W 是模型學到的權重，這裡先給簡單的數字。照順序按，每一格都可以點開看怎麼算。</p><p>整個流程只用到兩個動作：<a class="t" href="unit0-basics.html#matmul" data-t="matmul">矩陣乘法</a>和 <a class="t" href="unit0-basics.html#softmax" data-t="softmax">Softmax</a>。數字和 TF 6–7 的算例相同，可以對照。</p><div id="wb"></div><p id="wt" style="min-height:5.4em"></p><div id="wm"></div></div>
+<div class="lab" id="wl"></div></div>
+<div class="key"><h3>重點整理</h3><ul><li>Attention(Q, K, V) = softmax(QKᵀ / √d<sub>k</sub>) V。</li><li>Q = XW<sub>Q</sub>，K = XW<sub>K</sub>，V = XW<sub>V</sub>，三個 W 都是學來的。</li><li>分數表是 N×N：第 i 列是「token i 對每個 token 的注意力」，<b>包含自己</b>，每一列加起來是 1。</li><li>輸出和輸入一樣是 N 個 token。</li><li>Mask：分數改成 −10000 或 −∞，softmax 後就接近 0。Decoder 用它蓋住未來的字（TF 7）。</li><li>Attention 只看內容，不知道順序，所以要另外加上位置（TF 2–3、<a class="t" href="unit1-core.html#vit" data-t="vit">ViT</a>）。</li></ul></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>不看上面，說出 Q、K、V 各是什麼，為什麼要分三個。</summary>
+<p>Q 是我在找什麼，K 是我能怎麼被找到，V 是我交出的內容。分開後，A 找 B 和 B 找 A 的分數可以不同，比對用的特徵和交出去的內容也可以不同。三者的算法一致，都是 X 乘上各自的可學習矩陣。</p></details>
+<details><summary>Attention 的權重也是參數嗎？</summary>
+<p>不是。學的是 W_Q、W_K、W_V。權重 α 是每次用當下的輸入算出來的，換一句話就不同。</p></details>
+</div>
+<div class="done"><button data-c="attention" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit1-core.html#vit">ViT</a>、<a href="unit1-core.html#cross">Self / cross</a>、<a href="unit1-core.html#cbam">CBAM</a>、<a href="unit4-yolo.html#v4">第 4 單元 YOLOv4</a>、<a href="unit0-basics.html#matmul">第 0 單元 矩陣乘法</a>、<a href="unit0-basics.html#softmax">第 0 單元 Softmax</a>、<a href="unit0-basics.html#neuron">第 0 單元 內積</a></p></div></div></section>
+<section class="band" id="scaling" data-n="除以 √dₖ"><div class="in"><h2>四、為什麼要除以 √dₖ</h2><p class="mute">對應講義：TF 6 · 期末 5</p>
+<div class="ch"><ol class="chain">
+<li><h3>先看一個現象</h3><a class="t" href="unit0-basics.html#neuron" data-t="dot">內積</a>是 d<sub>k</sub> 個乘積相加。加 4 個數，總和大概在正負幾之內；加 512 個數，總和就可能是正負幾十。</li>
+<li><h3>算清楚有多大</h3>假設 q 和 k 的每個分量平均 0、變異數 1。每個乘積的變異數也是 1，獨立的數相加，變異數也相加，所以內積的變異數是 d<sub>k</sub>，標準差是 √d<sub>k</sub>。</li>
+<li><h3>分數差距大，softmax 就只剩第一名</h3>差 1 時是 0.73 比 0.27，差 10 時是 0.99995 比 0.00005。</li>
+<li><h3>為什麼這是壞事</h3>權重已經卡在 1 和 0，稍微改變分數，權重也不動。<a class="t" href="unit0-basics.html#gradient" data-t="gradient">梯度</a>是 α(1 − α)，接近 0，學不下去。</li>
+<li><h3>除以標準差，拉回 1</h3>不管 d<sub>k</sub> 多大，分布都差不多平滑。把維度拉到 512 看看。</li>
+</ol><div class="lab"><h3>同一組隨機向量，除和不除的差別</h3><div class="ctl"><label for="dk">維度 d<sub>k</sub></label><input id="dk" type="range" min="0" max="5" value="3"><output id="dko"></output></div><div class="two" id="dz"></div></div></div>
+<div class="key"><h3>重點整理</h3><ul><li>內積的變異數 = d<sub>k</sub>，標準差 = √d<sub>k</sub>。</li><li>不除 → 分數太大 → <a class="t" href="unit0-basics.html#softmax" data-t="softmax">softmax</a> 飽和 → 梯度接近 0 → 學不動。</li></ul></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>為什麼是除以 √dₖ，不是除以 dₖ？</summary>
+<p>內積的變異數是 dₖ，標準差是 √dₖ。要把尺度拉回 1，就除以標準差。除以 dₖ 會除過頭，維度大時所有分數都接近 0，權重變成幾乎平均。</p></details>
+</div>
+<div class="done"><button data-c="scaling" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit0-basics.html#softmax">第 0 單元 Softmax</a></p></div></div></section>
+<section class="band" id="multihead" data-n="Multi-head"><div class="in"><h2>五、從三行程式寫到 multi-head</h2><p class="mute">對應講義：TF 7–9 · 期末 4–5</p>
+<div class="ch"><div><h3>每一步只多一個想法</h3><p>黃底是新增或改過的行。看不懂某一行時，先寫出它的形狀。</p><div id="sb"></div><p id="st"></p></div><pre id="sc" tabindex="0" style="margin:0;border:2px solid var(--ink)"></pre></div>
+<div class="key"><h3>重點整理</h3><ul><li>MHSA(X) = Concat(head₁, …, head<sub>h</sub>) W<sub>O</sub>，head<sub>i</sub> = <a class="t" href="unit0-basics.html#softmax" data-t="softmax">softmax</a>(Q<sub>i</sub>K<sub>i</sub>ᵀ/√d<sub>k</sub>)V<sub>i</sub>。</li><li>d<sub>k</sub> = D / h。D = 768、h = 12 時是 64。</li><li>形狀：(B, N, D) → (B, h, N, d<sub>k</sub>) → 分數 (B, h, N, N) → (B, h, N, d<sub>k</sub>) → (B, N, D)。</li><li><a class="t" href="unit1-core.html#params" data-t="params">參數量</a> 4D² + 4D，和 h 無關。D = 768 是 2,362,368。</li><li>輸出和輸入同形狀，才能接 <a class="t" href="unit0-basics.html#residual" data-t="residual">Residual connection</a>。</li><li>不同 head 用同樣的算法，但 W 不同，所以會學到不同的關係。</li></ul></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>Head 變多，參數會變多嗎？</summary>
+<p>不會。每個 head 只用 dₖ = D/h 維，W_q、W_k、W_v 合起來還是各 D×D，加上 W_o 一共 4D²（含 bias 再加 4D）。</p></details>
+<details><summary>為什麼要 transpose(1, 2)？</summary>
+<p>reshape 後是 (B, N, h, dₖ)。@ 只對最後兩維做<a class="t" href="unit0-basics.html#matmul" data-t="matmul">矩陣乘法</a>，所以要把 N 和 dₖ 放到最後兩維，變成 (B, h, N, dₖ)，每個 head 才會各算各的。</p></details>
+<details><summary>W_o 是做什麼的？</summary>
+<p>接起來後，各個 head 的結果只是並排，還沒有交流。W_o 把它們混合成一個向量。</p></details>
+</div>
+<div class="done"><button data-c="multihead" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit1-core.html#vit">ViT</a></p></div></div></section>
+<section class="band" id="cross" data-n="Self / cross"><div class="in"><h2>六、自己問自己，還是去問別人</h2><p class="mute">對應講義：TF 9–10 · 期末 4</p>
+<div class="ch"><ol class="chain">
+<li><h3>Self-attention</h3><a class="t" href="unit1-core.html#attention" data-t="qkv">Q、K、V</a> 都來自同一個序列 X。一句話裡的每個字互相參考，分數表是 N×N。</li>
+<li><h3>翻譯時要看另一句話</h3>正在寫中文的模型，要去看英文原文。所以 <span class="q">Q</span> 來自正在寫的 A，<span class="k">K</span>、<span class="v">V</span> 來自原文 B。公式一個字都沒改，這就是 <b>cross-attention</b>。</li>
+<li><h3>表的大小怎麼來</h3>一列（橫的）是一個發問的人，一行（直的）是一個被看的人。A 有 N<sub>A</sub> 個人發問、B 有 N<sub>B</sub> 個人被看，所以是 N<sub>A</sub>×N<sub>B</sub>。每個發問的人拿到一個答案，所以輸出有 N<sub>A</sub> 個。</li>
+</ol><div class="lab"><h3>改變兩邊的長度，看分數表</h3><div id="xb"></div><div id="xc"></div><svg id="xs" class="pic" viewBox="0 0 420 230" role="img" aria-label="分數表的大小"></svg><div class="fx" id="xo"></div></div></div>
+<div class="key"><h3>重點整理</h3><div class="scroll"><table class="tb"><thead><tr><th></th><th>Self-attention</th><th>Cross-attention</th></tr></thead><tbody><tr><th>Q 來自</th><td>X</td><td>X<sub>A</sub></td></tr><tr><th>K、V 來自</th><td>同一個 X</td><td>X<sub>B</sub></td></tr><tr><th>分數表</th><td>N × N</td><td>N<sub>A</sub> × N<sub>B</sub></td></tr><tr><th>輸出長度</th><td>N</td><td>N<sub>A</sub>（跟著 Q）</td></tr><tr><th>用在</th><td>ViT encoder、decoder 的 masked <a class="t" href="unit1-core.html#attention" data-t="attention">attention</a></td><td>Decoder 讀 encoder 的輸出、影像和文字融合</td></tr></tbody></table></div></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>Cross-attention 的輸出長度跟誰一樣？為什麼？</summary>
+<p>跟 Q 一樣。每個 query 是一個發問的人，會拿到一個加權平均的答案。K、V 的長度只影響有多少東西可以參考。</p></details>
+</div>
+<div class="done"><button data-c="cross" aria-pressed="false">標記這章懂了</button></div></div></section>
+<section class="band" id="cbam" data-n="CBAM"><div class="in"><h2>七、CBAM：幫特徵調音量</h2><p class="mute">對應講義：DL 1–2、12–14 · 期末 7</p>
+<div class="ch"><ol class="chain">
+<li><h3>問題：卷積對所有特徵一視同仁</h3>輸出有很多 <a class="t" href="unit0-basics.html#tensor" data-t="channel">Channel</a>，每個代表一種特徵。看到這張圖後，有些特徵重要，有些是雜訊；畫面上也只有某些位置重要。固定的 <a class="t" href="unit0-basics.html#conv" data-t="kernel">kernel</a> 沒辦法看圖決定。</li>
+<li><h3>和 attention 同一招</h3>權重由內容算出來。但這次不是把別人的資訊混進來，而是給自己乘上 0 到 1 的倍率：輸出 = 權重 × 特徵。</li>
+<li><h3>Channel attention：哪種特徵重要</h3>要給每個 channel 一個數字，就得先把 H×W 壓成一個數字。<b>Average <a class="t" href="unit0-basics.html#conv" data-t="pooling">pooling</a></b> 看整體有多少，<b>max pooling</b> 看最強的地方有多強，兩個都留。壓完是 C 個數字，再用 MLP（兩層 <a class="t" href="unit0-basics.html#matmul" data-t="linear">Linear</a>）學 channel 之間的關係：<br>M<sub>c</sub> = σ(MLP(Avg(F)) + MLP(Max(F)))，大小 C×1×1。兩條路共用同一個 MLP。</li>
+<li><h3>Spatial attention：哪個位置重要</h3>反過來，沿 channel 方向做 average 和 max，得到兩張 H×W 的圖，疊起來用 7×7 conv 變成一張：<br>M<sub>s</sub> = σ(conv<sub>7×7</sub>([Avg; Max]))，大小 1×H×W。</li>
+<li><h3>依序相乘</h3>F′ = M<sub>c</sub> × F，F″ = M<sub>s</sub> × F′。大小沒變，所以可以插進任何<a class="t" href="unit0-basics.html#conv" data-t="conv">卷積</a>網路。</li>
+</ol><div class="lab"><h3>三個 channel，一步一步乘上權重</h3><div id="mb"></div><div class="cbm" id="mg"></div><p id="mt" style="min-height:5.2em"></p><p class="mute" style="margin:0">示範用簡單公式代替學出來的 MLP 和 7×7 conv，流程相同。</p></div></div>
+<div class="key"><h3>重點整理</h3><ul><li>順序：先 channel，再 spatial。</li><li>Channel：壓掉 H×W，回答「看什麼」。Spatial：壓掉 C，回答「看哪裡」。</li><li>MLP 中間縮小 r = 16 倍，參數約 2C²/r。</li><li>7×7 conv 吃 2 個 channel、吐 1 個，<a class="t" href="unit0-basics.html#conv" data-t="padding">padding</a> 3；權重 98 個。</li><li>SE-Net 只有 channel <a class="t" href="unit1-core.html#attention" data-t="attention">attention</a>，而且只用 average pooling（DL 14）。</li><li><a class="t" href="unit4-yolo.html#v4" data-t="bof">YOLOv4</a> 的 modified SAM 省掉 pooling，直接 conv → <a class="t" href="unit0-basics.html#softmax" data-t="sigmoid">sigmoid</a> → 相乘。</li></ul></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>為什麼用 sigmoid，不用 softmax？</summary>
+<p><a class="t" href="unit0-basics.html#softmax" data-t="softmax">Softmax</a> 會讓權重互相競爭，一個變大其他就變小。但好幾個 channel 可以同時重要，所以各自給一個 0 到 1 的倍率。</p></details>
+<details><summary>CBAM 和 self-attention 的權重都由內容決定，差在哪？</summary>
+<p>CBAM 用權重放大或縮小自己的特徵。Self-attention 用權重把其他位置的內容加進來。</p></details>
+</div>
+<div class="done"><button data-c="cbam" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit4-yolo.html#v4">第 4 單元 YOLOv4</a></p></div></div></section>
+<section class="band" id="vit" data-n="ViT"><div class="in"><h2>八、ViT：把影像變成一句話</h2><p class="mute">對應講義：TF 11–13 · 期末 5</p>
+<div class="ch"><ol class="chain">
+<li><h3>問題：attention 吃的是一串向量，影像不是</h3>最直接的做法是一個 pixel 當一個詞。但 <a class="t" href="unit1-core.html#attention" data-t="attention">Attention</a> 要讓每個詞看所有詞，224×224 就有 5 萬多個詞，分數表有 25 億格。</li>
+<li><h3>切大塊一點</h3>把 16×16 個 pixel 當成一個 <b>patch</b>，攤平成 16·16·3 = 768 個數字，再用一個 <a class="t" href="unit0-basics.html#matmul" data-t="linear">Linear</a> 層 E 投影成 D 維。這樣只剩 196 個詞。</li>
+<li><h3>誰代表整張圖</h3>分類需要一個向量代表全圖。多放一個可學習的 <b>[CLS]</b> token，它自己沒有影像內容，靠 attention 收集所有 patch 的資訊，最後只拿它去分類。</li>
+<li><h3>位置不見了</h3>Attention 只看內容，把 patch 打散重排，每個 patch 得到的結果完全一樣。所以要把「我在第幾格」加進去：<br>z<sub>0</sub> = [x<sub>cls</sub>; x<sup>1</sup>E; …; x<sup>N</sup>E] + E<sub>pos</sub></li>
+<li><h3>一個 encoder block 做兩件事</h3><b>交流</b>：z′ = <a class="t" href="unit1-core.html#multihead" data-t="multi-head">MSA</a>(LN(z)) + z，讓 patch 互相看。<br><b>各自消化</b>：z = MLP(LN(z′)) + z′，每個 token 自己做非線性轉換。<br>「+ z」是 <a class="t" href="unit0-basics.html#residual" data-t="residual">Residual connection</a>。<a class="t" href="unit1-core.html#norm" data-t="ln">Layer Norm</a> 放在前面，先把數值拉穩再計算（Pre-LN）。</li>
+</ol><div class="lab"><h3>Patch 越小，代價長得越快</h3><svg id="vs" viewBox="0 0 224 224" role="img" aria-label="影像切成 patch" style="width:min(100%,340px);height:auto;margin:10px auto;border:2px solid var(--ink)"></svg><div class="ctl"><label for="vp">Patch 大小</label><input id="vp" type="range" min="0" max="4" value="3"><output id="vpo"></output></div><div class="cmp" id="vr"></div></div></div>
+<div class="key"><h3>重點整理：ViT-B/16 的形狀一路怎麼變</h3><div class="scroll"><table class="tb"><tbody><tr><th>影像</th><td>(B, 3, 224, 224)</td><td>原圖</td></tr><tr><th>切 patch、攤平</th><td>(B, 196, 768)</td><td>14×14 = 196 個，每個 16·16·3 = 768</td></tr><tr><th>乘 E，加 [CLS]</th><td>(B, 197, 768)</td><td>D 剛好也是 768</td></tr><tr><th>加 E<sub>pos</sub></th><td>(B, 197, 768)</td><td>可學習，形狀不變</td></tr><tr><th>12 個 block</th><td>(B, 197, 768)</td><td>MSA + MLP（768 → 3072 → 768）</td></tr><tr><th>只取 [CLS]</th><td>(B, 768)</td><td>LN → Linear → 類別分數</td></tr></tbody></table></div><p>CNN 天生只看附近、到處共用，資料少時占優勢；ViT 沒有這些假設，資料多時更有彈性（TF 13）。</p></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>如果拿掉 position embedding 會怎樣？</summary>
+<p>Attention 只看內容，把 patch 重新排列，輸出也只是跟著重排，[CLS] 拿到的結果完全相同。模型分不出上下左右。</p></details>
+<details><summary>Patch 從 16 縮到 8，計算量怎麼變？</summary>
+<p>Patch 數變 4 倍，分數表約變 16 倍。小 patch 看得更細，但代價是平方成長。</p></details>
+<details><summary>Encoder 裡 MSA 和 MLP 的分工是什麼？</summary>
+<p>MSA 讓 token 之間交換資訊，MLP 讓每個 token 各自做非線性轉換。兩個都先做 LN，再用 residual 加回原本的輸入。</p></details>
+</div>
+<div class="done"><button data-c="vit" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit1-core.html#attention">Attention</a></p></div></div></section>
+<section class="band" id="data" data-n="資料"><div class="in"><h2>九、Dataset 與 K-fold：資料怎麼送進模型</h2><p class="mute">對應講義：PT 2–6 · DL 4 · 期末 5–7</p>
+<div class="ch"><ol class="chain">
+<li><h3>訓練迴圈真正需要什麼</h3>它只要一直拿到「一疊影像 + 一疊標籤」。硬碟上卻是 1000 個分開的檔案。中間的工作拆成兩個人做。</li>
+<li><h3>Dataset：知道第 i 筆長怎樣</h3>只回答兩個問題：總共幾筆（<code>__len__</code>）、第 i 筆是什麼（<code>__getitem__</code>）。用到才讀檔，所以資料再多也不會塞爆記憶體。</li>
+<li><h3>DataLoader：決定拿哪幾筆、怎麼疊</h3>打亂索引、每次切 32 個、叫 Dataset 一筆一筆讀、疊成一個 <a class="t" href="unit0-basics.html#tensor" data-t="tensor">Tensor</a>。<code>my_loader</code> 就是它的核心。看懂這段就知道為什麼每張圖都要 Resize 成一樣大：不一樣大就疊不起來。</li>
+<li><h3>為什麼要切資料</h3>拿練習過的題目考試，分數高不代表會（<a class="t" href="unit0-basics.html#overfitting" data-t="overfitting">Overfitting</a>）。所以要留一部分模型沒看過的。</li>
+<li><h3>只切一次，運氣成分太大</h3>剛好切到簡單的 200 筆，分數就偏高。<b>K-fold</b> 讓每一份輪流當考題，最後取平均，每筆資料剛好被考一次。</li>
+</ol><div><div class="lab"><h3>1000 筆做 4-fold，選一折</h3><div id="fb"></div><div class="fold" id="fg"></div><p id="ft" style="margin:0"></p></div>
+<pre tabindex="0"><b># DataLoader 的核心</b>
+def my_loader(dataset, batch_size, shuffle):
+    idx = list(range(len(dataset)))        # 0, 1, ..., 999
+    if shuffle: random.shuffle(idx)
+    for s in range(0, len(idx), batch_size):
+        items = [dataset[i] for i in idx[s:s+batch_size]]
+        xs, ys = zip(*items)
+        yield torch.stack(xs), torch.stack(ys)
+
+<b># K-fold 的核心（假設 n 能被 k 整除）</b>
+def my_kfold(n, k):
+    idx = list(range(n)); random.shuffle(idx)
+    size = n // k                          # 1000 // 4 = 250
+    for f in range(k):
+        val   = idx[f*size : (f+1)*size]
+        train = idx[:f*size] + idx[(f+1)*size:]
+        yield train, val</pre></div></div>
+<div class="key"><h3>重點整理：實際要寫的版本</h3><pre tabindex="0">class MyDataset(Dataset):
+    def __init__(self, n, transform): self.n, self.transform = n, transform
+    def __len__(self): return self.n
+    def __getitem__(self, idx):
+        k = idx + 1                        # idx 從 0 開始，檔名從 1 開始
+        image = Image.open(f"C:/image/image{k}.jpg").convert("RGB")
+        with open(f"C:/label/label{k}.txt") as f: label = int(f.read())
+        return self.transform(image), torch.tensor(label, dtype=torch.long)
+
+dataset = MyDataset(1000, transforms.Compose([transforms.Resize((224, 224)), transforms.ToTensor()]))
+train_set, test_set = random_split(dataset, [800, 200])
+train_loader = DataLoader(train_set, batch_size=32, shuffle=True)     # 800/32 = 25 個 iteration
+test_loader  = DataLoader(test_set,  batch_size=32, shuffle=False)    # 200/32 → 7 個
+
+for train_idx, val_idx in KFold(n_splits=4, shuffle=True).split(range(1000)):
+    train_loader = DataLoader(Subset(dataset, train_idx), batch_size=32, shuffle=True)    # 750 筆
+    val_loader   = DataLoader(Subset(dataset, val_idx),   batch_size=32)                  # 250 筆
+    model = build_model()                  # 每一折都重新建立</pre><p>上面的 <code>my_loader</code>、<code>my_kfold</code> 是為了理解而寫的簡化版。含 import 和訓練迴圈的完整程式在期末 5–7。</p></div>
+<div class="chk"><h3>先用自己的話說，再點開</h3>
+<details><summary>Dataset 和 DataLoader 各負責什麼？</summary>
+<p>Dataset 回答有幾筆、第 i 筆是什麼。DataLoader 決定順序，每次取一批索引，把結果疊成 batch。</p></details>
+<details><summary>為什麼每一折都要重新建立模型？</summary>
+<p>上一折的訓練資料包含這一折的驗證資料。沿用同一個模型，等於先看過考題，分數會虛高。</p></details>
+<details><summary>訓練要 shuffle，測試為什麼不用？</summary>
+<p>訓練時每個 batch 都會更新權重，順序固定會讓模型受到排列影響。測試不更新權重，順序不影響結果。</p></details>
+</div>
+<div class="done"><button data-c="data" aria-pressed="false">標記這章懂了</button><p class="mute">也會用到這章的地方：<a href="unit6-pytorch.html#loop">第 6 單元 訓練迴圈</a>、<a href="unit0-basics.html#overfitting">第 0 單元 過擬合</a></p></div></div></section>
+</main><div class="band end"><div class="in"><a href="unit0-basics.html">← 第 0 單元：地基</a><a href="unit2-faster-rcnn.html">第 2 單元：Faster R-CNN、NMS、AP →</a></div></div>
+<div id="pop" popover aria-label="觀念說明"></div><button id="back" hidden></button>
+<script type="application/json" id="gloss">{"activation": ["Activation 激活函數", "把加權相加的結果「彎一下」。沒有它，疊再多層都等於一層 Linear。常用 ReLU、sigmoid、tanh。", "unit0-basics.html#activation", "PT 7–8"], "attention": ["Attention", "用內容算出權重，再把別人的資訊加權平均進來：softmax(QKᵀ / √dₖ) V。", "unit1-core.html#attention", "TF 5–7、期末 4"], "bn": ["Batch Norm", "同一個 channel，跨整個 batch 算平均和標準差，拉成平均 0、變異數 1。推論時改用 running mean / var。", "unit1-core.html#norm", "PT 8、期末 3–4"], "bof": ["BoF、BoS", "BoF：只改訓練方式，推論不變慢（Mosaic、label smoothing）。BoS：推論多一點計算，換準確率（SPP、PAN）。", "unit4-yolo.html#v4", "期末 18–19"], "channel": ["Channel 通道", "同一張圖的其中一層數字。輸入影像有 R、G、B 三層；卷積之後，每個 channel 代表「某一種特徵在哪裡出現」。", "unit0-basics.html#tensor", "DL 8"], "conv": ["Convolution 卷積", "拿一組小權重（kernel）在圖上滑動，每停一格就做一次內積。同一組權重到處共用。", "unit0-basics.html#conv", "DL 7–8"], "dot": ["內積 dot product", "對應位置相乘再全部加起來。兩個向量越像，內積越大，所以常拿來當「符合程度」的分數。", "unit0-basics.html#neuron", "TF 5"], "dropout": ["Dropout", "訓練時隨機關掉一些神經元，逼每個神經元都要有用。推論時全部打開。", "unit0-basics.html#overfitting", "DL 3、17、PT 9"], "feature-map": ["Feature map 特徵圖", "卷積的輸出。每一格寫著「這種特徵在這個位置有多明顯」。", "unit0-basics.html#conv", "DL 7"], "gradient": ["Gradient 梯度", "權重增加一點點時，loss 會變多少，也就是斜率。往梯度的反方向走，loss 就會下降。", "unit0-basics.html#gradient", "DL 6–7、PT 10"], "kernel": ["Kernel 卷積核", "卷積用的那組小權重，例如 3×3×C。一個 kernel 找一種特徵，產生一個輸出 channel。", "unit0-basics.html#conv", "DL 7–8"], "linear": ["Linear 全連接層（FC）", "每個輸出都連到每個輸入，算法是矩陣乘法加 bias。參數量 (in + 1) · out。", "unit0-basics.html#matmul", "PT 6–7"], "ln": ["Layer Norm", "同一個樣本，跨自己的特徵算平均和標準差。不看別人，所以 batch = 1 也能用。", "unit1-core.html#norm", "TF 10、期末 3–4"], "lr": ["Learning rate", "每一步走多大：w ← w − lr · 梯度。太大會衝過頭，太小會走很久。", "unit0-basics.html#gradient", "PT 11–12"], "matmul": ["矩陣乘法", "一次做很多個內積：左邊的第 i 列和右邊的第 j 行做內積，放在第 (i, j) 格。(N, D) @ (D, K) → (N, K)。", "unit0-basics.html#matmul", "DL 6"], "multi-head": ["Multi-head attention", "開 h 組 Q、K、V 各看各的關係，接起來再乘 W_O。每組只用 D/h 維，參數量不變。", "unit1-core.html#multihead", "TF 7–9、期末 4–5"], "neuron": ["神經元、權重、bias", "每個輸入乘一個權重，加起來，再加 bias：z = w₁x₁ + w₂x₂ + … + b。權重和 bias 就是要學的參數。", "unit0-basics.html#neuron", "DL 6"], "overfitting": ["Overfitting 過擬合", "把訓練資料連雜訊一起背起來，遇到新資料就不準。訓練 loss 下降，驗證 loss 卻上升。", "unit0-basics.html#overfitting", "DL 3、16–17"], "padding": ["Padding", "在外圍補 0，讓輸出不要縮小。3×3 kernel 補 1 圈，大小就不變。", "unit0-basics.html#conv", "DL 7–8"], "params": ["參數量", "模型要學的數字有幾個。Conv 是 (k·k·Cin + 1)·Cout，和影像大小無關。", "unit1-core.html#params", "DL 2、11、期末 3"], "pooling": ["Pooling", "把一小區塊縮成一個數字，取最大值（max）或平均（average）。沒有參數。", "unit0-basics.html#conv", "DL 7–8、18"], "qkv": ["Q、K、V", "同一個輸入乘上三個不同的矩陣。Q：我在找什麼；K：我能怎麼被找到；V：我交出什麼內容。", "unit1-core.html#attention", "TF 5"], "residual": ["Residual connection 殘差", "輸出 = F(x) + x。這一層沒學到東西時，至少原樣傳下去；梯度也有一條不會變小的路。", "unit0-basics.html#residual", "DL 14、TF 10"], "sigmoid": ["Sigmoid σ", "把任何數字壓到 0 和 1 之間：σ(z) = 1/(1 + e⁻ᶻ)。每個數字各算各的，不互相競爭。", "unit0-basics.html#softmax", "DL 6"], "softmax": ["Softmax", "把一排分數變成加起來等於 1 的比例：先取 exp 變正數，再除以總和。一個變大，其他就變小。", "unit0-basics.html#softmax", "DL 5–6"], "stride": ["Stride", "Kernel 每次移動幾格。Stride 2 讓長寬變一半。整個網路累積起來，就是「feature map 一格對應原圖幾個 pixel」。", "unit0-basics.html#conv", "DL 7–8、PT 12–13"], "tensor": ["Tensor 張量", "排成固定形狀的一堆數字。一張彩色影像是 (3, H, W)：3 個 channel、H 列、W 行。", "unit0-basics.html#tensor", "PT 1–2、期末 22"], "vit": ["ViT", "把影像切成 patch 當成一串 token，加上 [CLS] 和位置，送進 Transformer encoder。", "unit1-core.html#vit", "TF 11–13、期末 5"]}</script>
+<script>
+const $=i=>document.getElementById(i),f2=(x,d=2)=>(Math.abs(x)<.5*10**-d?0:x).toFixed(d).replace('-','−'),nf=n=>Math.round(n).toLocaleString('en-US');
+const NS=(t,a,s='')=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${s}</${t}>`,tx=(x,y,s,o={})=>NS('text',{x,y,'font-size':14,...o},s),ln=(x1,y1,x2,y2,c='var(--ink)',w=2,o={})=>NS('line',{x1,y1,x2,y2,stroke:c,'stroke-width':w,...o}),rc=(x,y,width,height,fill='none',o={})=>NS('rect',{x,y,width:Math.max(0,width),height:Math.max(0,height),fill,...o});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sum=a=>a.reduce((p,c)=>p+c,0),sig=x=>1/(1+Math.exp(-x)),soft=a=>{const m=Math.max(...a),e=a.map(x=>Math.exp(x-m)),s=sum(e);return e.map(x=>x/s)};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function pick(box,items,cur,fn){const el=$(box);el.classList.add('btns');el.innerHTML=items.map((t,i)=>`<button aria-pressed="${i===cur}">${t}</button>`).join('');const b=[...el.children];b.forEach((x,i)=>x.onclick=()=>{b.forEach((y,j)=>y.setAttribute('aria-pressed',i===j));fn(i)});fn(cur)}
+/* sliders: ctl('box',[[id,label,min,max,step,value,format]],fn) */
+function ctl(box,rows,fn){$(box).classList.add('ctl');$(box).innerHTML=rows.map(r=>`<label for="${r[0]}">${r[1]}</label><input id="${r[0]}" type="range" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${r[5]}"><output id="${r[0]}-v" for="${r[0]}"></output>`).join('');const go=()=>{rows.forEach(r=>$(r[0]+'-v').textContent=(r[6]||(x=>x))(+$(r[0]).value));fn(...rows.map(r=>+$(r[0]).value))};rows.forEach(r=>$(r[0]).addEventListener('input',go));go();return go}
+/* drag: elements with class h and data-h inside svg */
+function drag(svg,W,fn){let d=null,o=null;const at=e=>{const r=svg.getBoundingClientRect(),s=W/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};svg.addEventListener('pointerdown',e=>{const h=e.target.dataset?.h;if(h===undefined)return;d=h;o=at(e);svg.setPointerCapture(e.pointerId);e.preventDefault()});svg.addEventListener('pointermove',e=>{if(d===null)return;const p=at(e);fn(d,p,[p[0]-o[0],p[1]-o[1]]);o=p});for(const n of['pointerup','pointercancel'])svg.addEventListener(n,()=>d=null)}
+/* matrix product you can click: cells of C show their arithmetic */
+function matmul(box,A,B,na,nb,nc,f=x=>String(x)){let s=[0,0];const C=A.map(r=>B[0].map((_,j)=>sum(r.map((x,k)=>x*B[k][j]))));const draw=()=>{const t=(M,n,on,btn)=>`<div><p>${n}</p><table class="m">${M.map((r,i)=>`<tr>${r.map((x,j)=>`<td>${btn?`<button data-c="${i},${j}" class="${i===s[0]&&j===s[1]?'sel':''}">${f(x)}</button>`:`<span class="${on(i,j)?'on':''}">${f(x)}</span>`}</td>`).join('')}</tr>`).join('')}</table></div>`;$(box).innerHTML=`<div class="mats">${t(A,na,i=>i===s[0])}<b>@</b>${t(B,nb,(i,j)=>j===s[1])}<b>=</b>${t(C,nc,0,1)}</div><div class="fx">${A[s[0]].map((x,k)=>`${f(x)}·${f(B[k][s[1]])}`).join(' + ')} = <span class="q">${f(C[s[0]][s[1]])}</span></div>`;$(box).querySelectorAll('button').forEach(b=>b.onclick=()=>{s=b.dataset.c.split(',').map(Number);draw();$(box).querySelector('.sel').focus()})};draw();return C}
+/* function plot */
+function plot(svg,fs,{x:[x0,x1],y:[y0,y1],W=420,H=230,xt=[],yt=[],mark=[]}){const X=x=>36+(x-x0)/(x1-x0)*(W-50),Y=y=>H-26-(y-y0)/(y1-y0)*(H-40);let s='';xt.forEach(v=>s+=tx(X(v),H-8,String(v).replace('-','−'),{'text-anchor':'middle','font-size':13}));yt.forEach(v=>s+=ln(36,Y(v),W-14,Y(v),'var(--line)',1)+tx(30,Y(v)+5,String(v).replace('-','−'),{'text-anchor':'end','font-size':13}));s+=ln(36,Y(Math.max(y0,0)),W-14,Y(Math.max(y0,0)),'var(--ink)',1.5);if(x0<=0)s+=ln(X(0),14,X(0),H-26,'var(--ink)',1);fs.forEach(([f,c,w=3,dash='']) =>{let d='',up=0;for(let i=0;i<=160;i++){const x=x0+(x1-x0)*i/160,y=f(x);if(y===null||!isFinite(y)||y>y1+(y1-y0)*.02||y<y0-(y1-y0)*.02){up=0;continue}d+=(up?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);up=1}s+=NS('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-dasharray':dash})});mark.forEach(([x,y,c='var(--q)',l=''])=>{if(y<=y1&&y>=y0)s+=NS('circle',{cx:X(x),cy:Y(y),r:7,fill:c})+(l?tx(X(x)+11,Y(y)-9,l,{'font-weight':700}):'')});svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;return[X,Y]}
+/* concept links */
+const G=JSON.parse($('gloss').textContent),PAGE=document.body.dataset.p,T=(i,t)=>`<a class="t" href="${G[i][2]}" data-t="${i}">${t||G[i][0]}</a>`;
+{const pop=$('pop'),back=$('back');let last=null,y=0;const st={get:k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ const showBack=(label,fn)=>{back.textContent='↩ '+label;back.hidden=false;back.onclick=()=>{back.hidden=true;fn()}};
+ const here=e=>{const s=e.closest('section');return document.title.split('：')[0]+(s?'：'+s.dataset.n:'')};
+ document.addEventListener('click',e=>{const a=e.target.closest?.('a.t');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||!pop.showPopover)return;e.preventDefault();const g=G[a.dataset.t];if(!g)return;last=a;pop.innerHTML=`<b></b><p></p><a></a><p class="mute" style="margin:8px 0 0"></p>`;const c=pop.children;c[0].textContent=g[0];c[1].innerHTML=g[1];c[2].href=g[2];c[2].textContent='看完整推導';c[3].textContent=g[3]?'講義：'+g[3]:'';if(!g[3])c[3].remove();if(pop.matches(':popover-open'))pop.hidePopover();pop.showPopover();const r=a.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=clamp(r.left,12,innerWidth-w-12)+'px';pop.style.top=(r.bottom+h+12<innerHeight?r.bottom+8:Math.max(8,r.top-h-8))+'px';c[2].focus({preventScroll:true})});
+ pop.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!last)return;const[f,h]=a.getAttribute('href').split('#');if(f===PAGE||!f){e.preventDefault();y=scrollY;const from=here(last).split('：').pop();pop.hidePopover();$(h).scrollIntoView({behavior:'instant'});showBack('回到剛才讀的地方（'+from+'）',()=>scrollTo({top:y,behavior:'instant'}))}else st.set('dl-back',{to:f,label:here(last)})});
+ const b=st.get('dl-back');if(b&&b.to===PAGE){st.set('dl-back',null);if(history.length>1)showBack('回到 '+b.label,()=>history.back())}
+ let mem={};try{mem=JSON.parse(localStorage.getItem('dl-done')||'{}')}catch(e){}
+ document.querySelectorAll('.done button').forEach(x=>{const id=PAGE+'#'+x.dataset.c,n=document.querySelector(`nav a[href="#${x.dataset.c}"]`),show=()=>{x.setAttribute('aria-pressed',!!mem[id]);x.textContent=mem[id]?'這章懂了':'標記這章懂了';n?.classList.toggle('ok',!!mem[id])};show();x.onclick=()=>{mem[id]=!mem[id];try{localStorage.setItem('dl-done',JSON.stringify(mem))}catch(e){}show()}});
+}
+</script>
+<script>{
+/* hero */
+const R=rng(7),lin=Array.from({length:100},()=>R()),TX=['<b>Linear：每條線都有自己的權重。</b>10 個輸入接 10 個輸出，要 100 個權重，每一格顏色都不同。權重訓練完就固定。輸入越長，權重越多。',
+'<b>Conv：只看附近，而且共用。</b>每個輸出只連 3 個鄰居，每一列都是同樣三個顏色。整個矩陣只有 3 個權重，輸入再長也是 3 個。',
+'<b>Attention：全部相連，但權重現場算。</b>顏色越深，權重越大，每一列加起來是 1。這些數字不是存起來的參數，是從輸入內容算出來的，所以換一組輸入就會變。'];
+let hs=3;function hero(m){let s='';const c=24,x0=112,y0=34,h=i=>`hsl(${Math.round(i*330)} 70% 52%)`;let W=null;
+ if(m===2){const r=rng(hs*97),g=()=>r()*2-1,v=Array.from({length:10},()=>[g(),g(),g(),g()]),k=v.map(()=>[g(),g(),g(),g()]);W=v.map(a=>soft(k.map(b=>2.6*a.reduce((p,x,i)=>p+x*b[i],0))))}
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++){let fill='var(--soft)',op=1;if(m===0)fill=h(lin[i*10+j]);if(m===1&&Math.abs(i-j)<2)fill=h([.02,.45,.72][j-i+1]);if(m===2){fill='var(--q)';op=Math.min(1,.05+W[i][j]*1.7).toFixed(2)}
+  s+=NS('rect',{x:x0+j*c,y:y0+i*c,width:c-2,height:c-2,rx:2,fill,opacity:op})}
+ s+=NS('text',{x:x0+120,y:22,'text-anchor':'middle','font-size':15,'font-weight':700},'10 個輸入 →')+NS('text',{x:x0-12,y:y0+116,'text-anchor':'end','font-size':15,'font-weight':700},'10 個')+NS('text',{x:x0-12,y:y0+136,'text-anchor':'end','font-size':15,'font-weight':700},'輸出 ↓');
+ s+=NS('text',{x:x0+256,y:y0+100,'font-size':15},'權重數')+NS('text',{x:x0+256,y:y0+136,'font-size':m===2?20:36,'font-weight':900},['100','3','現場算'][m]);
+ $('hm').innerHTML=s;$('ht').innerHTML=TX[m]+(m===2?'<br><button id="hr" style="margin-top:8px">換一組輸入</button>':'');if(m===2)$('hr').onclick=()=>{hs++;hero(2);$('hr').focus()}}
+pick('hb',['Linear','Conv','Attention'],1,hero);
+
+/* 1 params */
+$('drop').innerHTML=[['4,295 億','全部相連'],['5,898 萬','只看 3×3 鄰居'],['900','所有位置共用']].map(a=>`<div>${a[1]}<b>${a[0]}</b></div>`).join('');
+let ct=0;const cv=()=>{const dw=ct===2,pw=ct===3,d=ct===1?2:1,Ci=+$('ci').value,k=pw?1:+$('ck').value,Co=dw?Ci:+$('co').value;
+ $('co').disabled=dw;$('ck').disabled=pw;$('cio').value=Ci;$('coo').value=Co;$('cko').value=k+'×'+k;
+ let s='';const ys=(n,i)=>118+(i-(n-1)/2)*Math.min(13,200/n),sz=n=>Math.min(10,170/n);
+ for(let j=0;j<Co;j++)for(let i=0;i<Ci;i++)if(!dw||i===j)s+=NS('line',{x1:44,y1:ys(Ci,i),x2:176,y2:ys(Co,j),stroke:j===0?'var(--q)':'var(--mute)','stroke-width':j===0?2:.6,opacity:j===0?1:.55});
+ for(let i=0;i<Ci;i++)s+=NS('rect',{x:34,y:ys(Ci,i)-sz(Ci)/2,width:10,height:sz(Ci),fill:'var(--k)'});for(let j=0;j<Co;j++)s+=NS('rect',{x:176,y:ys(Co,j)-sz(Co)/2,width:10,height:sz(Co),fill:j===0?'var(--q)':'var(--ink)'});
+ s+=NS('text',{x:39,y:12,'text-anchor':'middle','font-size':13},'輸入')+NS('text',{x:181,y:12,'text-anchor':'middle','font-size':13},'輸出');
+ const e=(k-1)*d+1,u=Math.min(24,168/Math.max(e,5)),X=320-e*u/2,Y=112-e*u/2;for(let a=0;a<e;a++)for(let b=0;b<e;b++)s+=NS('rect',{x:X+b*u,y:Y+a*u,width:u-2,height:u-2,fill:a%d||b%d?'var(--soft)':'var(--q)',stroke:'var(--line)'});
+ s+=NS('text',{x:320,y:226,'text-anchor':'middle','font-size':14},`${k*k} 個權重，看到 ${e}×${e} 的範圍`);$('cs').innerHTML=s;
+ const per=dw?1:Ci,w=k*k*per*Co;$('cf').textContent=`(${k}·${k}·${per} + 1) · ${Co}`;$('cr').innerHTML=`${nf(w+Co)} 個參數 <span class="mute">不含 bias：${nf(w)}</span>`};
+pick('cb',['一般','Dilated rate 2','Depthwise','1×1'],0,i=>{ct=i;cv()});['ci','co','ck'].forEach(i=>$(i).addEventListener('input',cv));
+
+/* 2 norm */
+const D0=[[[2,4,3,5],[8,9,7,8],[1,0,2,1]],[[6,5,7,6],[2,3,1,2],[4,5,5,6]],[[3,1,2,2],[5,6,4,5],[9,8,7,8]]];let nmode=0,sel=[0,0,0],big=false;
+const stat=(d,m,[n,c,p])=>{const a=m===0?d.flatMap(s=>s[c]):d[n].flat(),mu=a.reduce((x,y)=>x+y,0)/a.length,sd=Math.sqrt(a.reduce((x,y)=>x+(y-mu)**2,0)/a.length);return{n:a.length,mu,sd,z:(d[n][c][p]-mu)/sd}};
+const data=()=>D0.map((s,n)=>s.map(c=>c.map(x=>big&&n===1?x*3:x)));
+function norm(){const d=data();$('ng').innerHTML=d.map((s,n)=>`<div><p>樣本 ${n+1}</p><div class="g">${s.map((r,c)=>r.map((x,p)=>{const on=nmode===0?c===sel[1]:n===sel[0],me=n===sel[0]&&c===sel[1]&&p===sel[2];return`<button class="${me?'sel':on?'in1':''}" data-i="${n},${c},${p}" aria-label="樣本 ${n+1} channel ${c+1} 位置 ${p+1} 數值 ${x}">${x}</button>`}).join('')).join('')}</div></div>`).join('');
+ $('ng').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.i.split(',').map(Number);norm();$('ng').querySelector('.sel').focus()});
+ const r=stat(d,nmode,sel),x=d[sel[0]][sel[1]][sel[2]];$('nf').innerHTML=`<p style="margin:0">每張小圖橫的一列是一個 channel，直的一行是一個位置。這次用 <b>${r.n}</b> 個數字算：μ = ${f2(r.mu)}，σ = ${f2(r.sd)}</p><div class="fx">x̂ = (${x} − ${f2(r.mu)}) / ${f2(r.sd)} = <span class="q">${f2(r.z)}</span></div>`;
+ const a=stat(D0,0,sel),b=stat(d,0,sel),e=stat(D0,1,sel),g=stat(d,1,sel),w=(p,q)=>big?`${f2(p.z)} → ${f2(q.z)}`:f2(p.z);$('nc').innerHTML=`<div>這一格的 BN 結果<b class="out" style="display:block;font-size:24px">${w(a,b)}</b></div><div>這一格的 LN 結果<b class="out" style="display:block;font-size:24px">${w(e,g)}</b></div>`;
+ $('nt').textContent=!big?'按下按鈕，看看「別的樣本」改變時，這一格會不會受影響。':sel[0]===1?'你選的格子就在樣本 2。整個樣本一起放大 3 倍，LN 除以同樣放大的 σ，結果不變。':'你選的樣本完全沒有動，BN 的結果卻變了，因為同一批的別人變了。LN 不受影響。'}
+pick('nb',['Batch Norm','Layer Norm'],0,i=>{nmode=i;norm()});$('nx').onclick=e=>{big=!big;e.currentTarget.setAttribute('aria-pressed',big);norm()};
+
+/* 3 attention */
+const T=[{t:'貓',k:[1.5,1.3],v:[1,0,2]},{t:'墊子',k:[-1.2,1.1],v:[0,1,0]},{t:'牠',k:[.5,-.9],v:[1,1,0]},{t:'累',k:[1.7,-.2],v:[0,0,1]}];let q=[1.73,1.35];const O=[210,150],U=62;
+const P=v=>[O[0]+v[0]*U,O[1]-v[1]*U];
+function att(){let s=NS('line',{x1:10,y1:O[1],x2:410,y2:O[1],stroke:'var(--line)'})+NS('line',{x1:O[0],y1:6,x2:O[0],y2:294,stroke:'var(--line)'});
+ const sc=T.map(o=>o.k[0]*q[0]+o.k[1]*q[1]),al=soft(sc.map(x=>x/Math.SQRT2)),ar=(v,c,l,i,w)=>{const p=P(v),L=Math.hypot(v[0],v[1])||1,n=[v[0]/L,-v[1]/L],tx=p[0]+n[0]*(l.length>1?30:21),ty=p[1]+n[1]*18+5;return NS('line',{x1:O[0],y1:O[1],x2:p[0],y2:p[1],stroke:c,'stroke-width':w,'stroke-linecap':'round'})+NS('circle',{cx:p[0],cy:p[1],r:8,fill:c})+NS('circle',{cx:p[0],cy:p[1],r:22,fill:'transparent',class:'h','data-h':i})+`<text x="${tx}" y="${ty}" text-anchor="middle" font-size="16" font-weight="700" style="fill:${c}">${l}</text>`};
+ T.forEach((o,i)=>s+=ar(o.k,'var(--k)',o.t,i,(1.5+al[i]*9).toFixed(1)));s+=ar(q,'var(--q)','q',9,4);$('ap').innerHTML=s;
+ $('ar').innerHTML=T.map((o,i)=>`<tr><td>${o.t}</td><td>${f2(sc[i])}</td><td>${f2(sc[i]/Math.SQRT2)}</td><td>${f2(al[i])}</td><td class="bw"><span class="bar" style="width:${(al[i]*100).toFixed(1)}%"></span></td><td>[${o.v}]</td></tr>`).join('');
+ const z=[0,1,2].map(j=>T.reduce((a,o,i)=>a+al[i]*o.v[j],0));$('az').innerHTML=`z = Σ α·v = [${z.map(x=>f2(x)).join(', ')}]`;
+ const an=Math.round((Math.atan2(q[1],q[0])*180/Math.PI+360)%360)%360,le=Math.hypot(...q);$('qao').value=an+'°';$('qlo').value=le.toFixed(1)}
+const setQ=()=>{const a=$('qa').value*Math.PI/180,l=$('ql').value/10;q=[Math.cos(a)*l,Math.sin(a)*l];att()};['qa','ql'].forEach(i=>$(i).addEventListener('input',setQ));setQ();
+let dr=null;const pt=e=>{const r=$('ap').getBoundingClientRect(),s=420/r.width,L=(v,m)=>Math.max(-m,Math.min(m,v));return[L(((e.clientX-r.left)*s-O[0])/U,2.8),L((O[1]-(e.clientY-r.top)*s)/U,1.95)]};
+$('ap').addEventListener('pointerdown',e=>{const h=e.target.dataset?.h;if(h===undefined)return;dr=+h;$('ap').setPointerCapture(e.pointerId);e.preventDefault()});
+$('ap').addEventListener('pointermove',e=>{if(dr===null)return;const v=pt(e);if(dr===9){q=v;$('qa').value=(Math.atan2(v[1],v[0])*180/Math.PI+360)%360;$('ql').value=Math.hypot(...v)*10}else T[dr].k=v;att()});
+['pointerup','pointercancel'].forEach(n=>$('ap').addEventListener(n,()=>dr=null));
+const DK=[2,8,32,64,256,512];function scale(){const d=DK[$('dk').value],r=rng(21),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()),qv=Array.from({length:512},g),s=Array.from({length:6},()=>{const k=Array.from({length:512},g);let t=0;for(let i=0;i<d;i++)t+=qv[i]*k[i];return t});
+ $('dko').value=d;const row=(a,t,n)=>{const m=Math.max(...a);return`<div><b>${t}</b><p class="mute" style="margin:0 0 6px">${n}</p>${a.map((x,i)=>`<div class="r"><span>${i+1}</span><span class="bar" style="width:${(x*100).toFixed(1)}%"></span><span>${f2(x)}</span></div>`).join('')}<p style="margin:8px 0 0">第一名的梯度 α(1−α)<br><b style="font-size:22px">${(m*(1-m)).toFixed(3)}</b></p></div>`};
+ $('dz').innerHTML=row(soft(s),'不除',`分數的標準差約 ${Math.sqrt(d).toFixed(1)}`)+row(soft(s.map(x=>x/Math.sqrt(d))),'除以 √dₖ','分數的標準差約 1')}
+$('dk').addEventListener('input',scale);scale();
+const ST=[['最小版','<b>只有「混合」這個想法。</b>X 的每一列是一個 token。拿 token 和 token 做內積，softmax 成權重，再混合。沒有任何可學習的參數。',[['# X: (N, D)，每一列是一個 token',0],['S = X @ X.T              # (N, N)  兩兩的相似度',1],['A = S.softmax(dim=-1)    # (N, N)  每一列加總 = 1',1],['Z = A @ X                # (N, D)  混合後的新 token',1]]],
+['加 Q、K、V','<b>三種角色分開學。</b>上一版的 S 一定對稱，牠找貓 = 貓找牠。乘上不同的矩陣後就不必對稱，而且模型終於有東西可以學。',[['Q = X @ W_q              # (N, d_k)  我在找什麼',1],['K = X @ W_k              # (N, d_k)  我能怎麼被找到',1],['V = X @ W_v              # (N, d_k)  我交出什麼',1],['S = Q @ K.T              # (N, N)',1],['A = S.softmax(dim=-1)    # (N, N)',0],['Z = A @ V                # (N, d_k)',1]]],
+['加 √dₖ','<b>把分數的尺度拉回來。</b>這就是 scaled dot-product attention 的完整公式：softmax(QKᵀ / √dₖ)V。',[['Q = X @ W_q              # (N, d_k)',0],['K = X @ W_k              # (N, d_k)',0],['V = X @ W_v              # (N, d_k)',0],['S = Q @ K.T / d_k**0.5   # (N, N)  標準差回到約 1',1],['A = S.softmax(dim=-1)    # (N, N)',0],['Z = A @ V                # (N, d_k)',0]]],
+['多個 head','<b>一組權重只能表達一種關係。</b>「牠」可能同時要找指的是誰，也要找牠怎麼了。所以開 h 組，各看各的，接起來後用 W_o 融合。每組只用 D/h 維，總計算量差不多。',[['d_k = D // h',1],['heads = []',1],['for i in range(h):           # 每個 head 有自己的 W',1],['    Q = X @ W_q[i]           # (N, d_k)',1],['    K = X @ W_k[i]',1],['    V = X @ W_v[i]',1],['    S = Q @ K.T / d_k**0.5   # (N, N)',0],['    A = S.softmax(dim=-1)',0],['    heads.append(A @ V)      # (N, d_k)',1],['Z = torch.cat(heads, dim=-1) @ W_o   # (N, D)',1]]],
+['拿掉迴圈','<b>結果相同，只是一次算完。</b>h 個小矩陣併成一個大矩陣，算完再切開。transpose 是為了把 (N, dₖ) 放到最後兩維，因為 @ 只對最後兩維做矩陣乘法，前面的 (B, h) 會各算各的。期末 4–5 的完整程式就是這一版。',[['def split(t):            # (B, N, D) -> (B, h, N, d_k)',1],['    return t.reshape(B, N, h, d_k).transpose(1, 2)',1],['Q = split(X @ W_q)       # W_q: (D, D)，一次投影',1],['K = split(X @ W_k)',1],['V = split(X @ W_v)',1],['S = Q @ K.transpose(-2, -1) / d_k**0.5  # (B, h, N, N)',1],['A = S.softmax(dim=-1)',0],['Z = (A @ V).transpose(1, 2)             # (B, N, h, d_k)',1],['Z = Z.reshape(B, N, D) @ W_o            # concat 再融合',1]]]];
+pick('sb',ST.map(s=>s[0]),0,i=>{$('st').innerHTML=ST[i][1];$('sc').innerHTML=ST[i][2].map(l=>`<span class="${l[1]?'new':''}">${l[0].replace(/>/g,'&gt;')}</span>`).join('\n')});
+
+/* 4 cbam */
+const F=[[[.1,.1,.2,.1],[.1,.9,1,.2],[.2,1,.9,.1],[.1,.2,.1,.1]],[[.3,.4,.3,.4],[.4,.7,.6,.3],[.3,.6,.7,.4],[.4,.3,.4,.3]],[[.2,.1,.2,.1],[.1,.2,.1,.2],[.2,.1,.2,.1],[.1,.2,.1,.2]]],sg=x=>1/(1+Math.exp(-x)),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const Mc=F.map(c=>{const a=c.flat();return sg(5*(av(a)+Math.max(...a))-4.2)}),F1=F.map((c,i)=>c.map(r=>r.map(x=>x*Mc[i]))),Ms=F[0].map((r,y)=>r.map((_,x)=>{const a=F1.map(c=>c[y][x]);return sg(6*(av(a)+Math.max(...a))-4)})),F2=F1.map(c=>c.map((r,y)=>r.map((x,j)=>x*Ms[y][j])));
+const gr=(m,t)=>`<div><div class="g">${m.flat().map(x=>`<i style="background:color-mix(in srgb,var(--q) ${Math.round(Math.min(1,x)*100)}%,var(--bg))"></i>`).join('')}</div><p>${t}</p></div>`;
+pick('mb',['原本的 F','× channel 權重','spatial 權重','× spatial 權重'],0,i=>{$('mg').innerHTML=i===2?'<span></span>'+gr(Ms,'M<sub>s</sub>，1×H×W')+'<span></span>':[F,F1,0,F2][i].map((m,c)=>gr(m,`Channel ${c+1}<br>`+[`avg ${f2(av(F[c].flat()))}，max ${f2(Math.max(...F[c].flat()))}`,`權重 <b>${f2(Mc[c])}</b>`,'',`F″`][i])).join('');
+ $('mt').innerHTML=['Channel 1 平均很低，但有很強的一塊；channel 2 到處都有一點；channel 3 只有微弱雜訊。只看平均會低估 channel 1，所以 max 也要看。','每個 channel 乘上一個倍率。微弱雜訊的 channel 3 幾乎被關掉，channel 1、2 大致保留。','接著看位置：沿 channel 壓成一張圖，中間那一塊最重要。這張圖三個 channel 共用。','每個位置再乘上一次倍率，背景變淡，只剩中間的重點。大小和一開始完全相同。'][i]});
+
+/* 5 vit */
+const V0=[1,4,8,16,32];
+function vit(){const p=V0[$('vp').value],n=224/p,N=n*n;let s='<rect width="224" height="224" fill="#8ec9f0"/><circle cx="176" cy="46" r="20" fill="#ffd60a"/><path d="M0 150Q60 118 120 146T224 134V224H0Z" fill="#5a9a58"/><path d="M62 104h72v64H62z" fill="#f4e6c8"/><path d="M52 106 98 66l46 40z" fill="#b5402f"/><path d="M90 134h18v34H90z" fill="#6b4226"/><path d="M70 116h14v14H70zM114 116h12v14h-12z" fill="#3f6f94"/>';
+ if(p===1)s+='<rect width="224" height="224" fill="#14130e" opacity=".55"/><text x="112" y="118" text-anchor="middle" font-size="15" font-weight="700" style="fill:#fff">每個 pixel 一格，畫不出來</text>';else for(let i=1;i<n;i++)s+=`<path d="M${i*p} 0V224M0 ${i*p}H224" stroke="#14130e" stroke-width="${p<8?.35:p<16?.6:1}"/>`;
+ $('vs').innerHTML=s;$('vpo').value=p+'×'+p;$('vr').innerHTML=`<div>Patch 數 N<b class="out" style="display:block;font-size:24px">${nf(N)}</b></div><div>分數表 (N+1)²<b class="out" style="display:block;font-size:24px">${nf((N+1)**2)}</b></div>`}
+$('vp').addEventListener('input',vit);vit();
+
+/* 6 fold */
+pick('fb',['第 1 折','第 2 折','第 3 折','第 4 折'],0,i=>{$('fg').innerHTML=[0,1,2,3].map(j=>`<div class="${i===j?'va':''}">第 ${j+1} 份<small>${i===j?'驗證':'訓練'} 250</small></div>`).join('');$('ft').innerHTML=`第 ${i+1} 份當考題，其他三份 750 筆拿來訓練。Batch 32 時，訓練 1 個 epoch 是 750 / 32 → <b>24</b> 個 iteration，驗證是 250 / 32 → <b>8</b> 個。換下一折時要重新建立模型。`});
+
+/* worked example */
+{const X=[[1,0],[0,1],[1,1]],Wq=[[1,0],[0,1]],Wk=[[1,1],[0,1]],Wv=[[1,0],[1,2]],mul=(A,B)=>A.map(r=>B[0].map((_,j)=>sum(r.map((x,k)=>x*B[k][j])))),Q=mul(X,Wq),K=mul(X,Wk),V=mul(X,Wv),KT=[0,1].map(i=>K.map(r=>r[i])),S=mul(Q,KT),i0=x=>f2(x,0),r2=Math.SQRT2;let mask=false,st=0;
+const Af=()=>S.map((r,i)=>soft(r.map((x,j)=>mask&&j>i?-1e4:x/r2)));
+const soften=()=>{let s=0;const A=Af(),dr=()=>{const m=(M,n,b)=>`<div><p>${n}</p><table class="m">${M.map((r,i)=>`<tr>${r.map((x,j)=>`<td><${b?'button':'span'} data-r="${i}" class="${i===s?(b?'sel':'on'):''}">${mask&&!b&&j>i?'−∞':f2(x,b?3:2)}</${b?'button':'span'}></td>`).join('')}</tr>`).join('')}</table></div>`,z=S[s].map(x=>x/r2),e=z.map((x,j)=>mask&&j>s?0:Math.exp(x));$('wl').innerHTML=`<div class="mats">${m(S.map(r=>r.map(x=>x/r2)),'S ÷ √2')}<b>→</b>${m(A,'A（每列加總 1）',1)}</div><p style="margin:0">第 ${s+1} 列：先取 exp 得到 ${e.map(x=>f2(x,3)).join('、')}，總和 ${f2(sum(e),3)}，再各自除以總和，得到 <b class="q">${A[s].map(x=>f2(x,3)).join('、')}</b>。</p>`;$('wl').querySelectorAll('button').forEach(b=>b.onclick=()=>{s=+b.dataset.r;dr();$('wl').querySelector(`button[data-r="${s}"]`).focus()})};dr()};
+const D=[['1. Q','每個 token 乘上 W_Q，得到「我在找什麼」。這裡 W_Q 剛好是單位矩陣，所以 Q = X。',()=>matmul('wl',X,Wq,'X（3, 2）','W_Q','Q（3, 2）',i0)],['2. K','同一個 X，換成 W_K，得到「我能怎麼被找到」。',()=>matmul('wl',X,Wk,'X（3, 2）','W_K','K（3, 2）',i0)],['3. V','同一個 X，換成 W_V，得到「我交出的內容」。',()=>matmul('wl',X,Wv,'X（3, 2）','W_V','V（3, 2）',i0)],['4. 分數 QKᵀ','K 轉置後，一行就是一個 token 的 k。第 (i, j) 格 = token i 的 q 和 token j 的 k 做內積。3 個人問 3 個人，所以是 3×3。',()=>matmul('wl',Q,KT,'Q（3, 2）','Kᵀ（2, 3）','S（3, 3）',i0)],['5. softmax','先除以 √dₖ = √2，再對每一列做 softmax。每一列是一個 token 的混合比例。',soften],['6. Z = AV','用比例混合 V。每一列是一個 token 的新向量，還是 2 個數字。',()=>matmul('wl',Af(),V,'A（3, 3）','V（3, 2）','Z（3, 2）',x=>f2(x,Number.isInteger(x)?0:3))]];
+const go=()=>{$('wt').textContent=D[st][1];$('wl').innerHTML='';D[st][2]()};pick('wb',D.map(d=>d[0]),0,i=>{st=i;go()});$('wm').innerHTML='<button id="wk" aria-pressed="false">蓋住未來的 token（mask）</button><p class="mute">影響第 5、6 步：每個 token 只能看自己和前面的。</p>';$('wk').onclick=()=>{mask=!mask;$('wk').setAttribute('aria-pressed',mask);if(st<4)$('wb').children[4].click();else go()}}
+/* cross */
+{let cross=0;const dr=()=>{const a=+$('xa').value,b=cross?+$('xb1').value:a,c=Math.min(24,180/Math.max(a,b)),x=120,y=36;$('xb1').disabled=!cross;let s=tx(x,22,`被看的人（K、V）：${b} 個 →`,{'font-weight':700})+tx(108,y+20,'發問的人',{'text-anchor':'end','font-weight':700})+tx(108,y+40,`（Q）：${a} 個 ↓`,{'text-anchor':'end','font-weight':700});const r=rng(a*31+b);for(let i=0;i<a;i++){const w=soft(Array.from({length:b},()=>r()*4));for(let j=0;j<b;j++)s+=rc(x+j*c,y+i*c,c-2,c-2,'var(--q)',{rx:2,opacity:(.08+w[j]*1.1).toFixed(2)})}s+=rc(x+b*c+16,y,26,a*c-2,'var(--v)',{rx:2})+tx(x+b*c+50,y+18,`輸出 ${a} 個`,{'font-weight':700});$('xs').innerHTML=s;$('xs').setAttribute('viewBox',`0 0 420 ${Math.max(90,y+a*c+8)}`);$('xo').textContent=`(${a}, dₖ) @ (dₖ, ${b}) → 分數表 ${a} × ${b}，乘 V 後輸出 ${a} 個`};
+$('xb').innerHTML='';ctl('xc',[['xa','A 的長度',2,8,1,4],['xb1','B 的長度',2,8,1,7]],()=>dr());pick('xb',['Self','Cross'],1,i=>{cross=i;dr()})}
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
